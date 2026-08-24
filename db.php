@@ -62,18 +62,58 @@ function db(): PDO
     }
 
     $count = (int) $pdo->query('SELECT COUNT(*) FROM menu_items')->fetchColumn();
-    if ($count === 0) {
-        $seed = $pdo->prepare('INSERT INTO menu_items (name, description, category, price, emoji) VALUES (?, ?, ?, ?, ?)');
-        $items = [
-            ['Golden Harvest Bowl', 'Roasted sweet potato, citrus grains, greens and tahini crunch.', 'Bowls', 12.50, '🥗', 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80'],
-            ['Smoky Garden Burger', 'Charred plant-based patty, tomato jam, crisp lettuce and herb aioli.', 'Mains', 14.00, '🍔', 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80'],
-            ['Citrus Spark', 'Fresh orange, lime, ginger and a bright splash of sparkling water.', 'Drinks', 5.50, '🍊', 'https://images.unsplash.com/photo-1613478223719-2ab802602423?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80'],
-            ['Chocolate Cloud', 'Silky dark chocolate mousse with sea salt and toasted cacao nibs.', 'Desserts', 7.00, '🍫', 'https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80'],
-        ];
-        foreach ($items as $item) {
-            $seed->execute($item);
-        }
-    }
+    
+// Make sure the image column exists
+try {
+    $pdo->exec("ALTER TABLE menu_items ADD COLUMN image TEXT");
+} catch (PDOException $e) {
+    // ignore if it already exists
+}
 
-    return $pdo;
+// Clear old data
+$pdo->exec("DELETE FROM menu_items");
+
+// Insert items
+$seed = $pdo->prepare("INSERT INTO menu_items (name, description, category, price, emoji, image) VALUES (?, ?, ?, ?, ?, ?)");
+
+$items = [
+    [
+        'Golden Harvest Bowl',
+        'Roasted sweet potato, citrus grains, greens and tahini crunch.',
+        'Bowls',
+        12.500,
+        '🥗',
+        'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80'
+    ],
+    [
+        'Smoky Garden Burger',
+        'Charred plant-based patty, tomato jam, crisp lettuce and herb aioli.',
+        'Mains',
+        134.00,
+        '🍔',
+        'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80'
+    ],
+    [
+        'Citrus Spark',
+        'Fresh orange, lime, ginger and a bright splash of sparkling water.',
+        'Drinks',
+        5.550,
+        '🍊',
+        'https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=800&q=80'
+    ],
+    [
+        'Chocolate Cloud',
+        'Silky dark chocolate mousse with sea salt and toasted cacao nibs.',
+        'Desserts',
+        7.0000,
+        '🍫',
+        'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800&q=80'
+    ],
+];
+
+foreach ($items as $item) {
+    $seed->execute($item);
+}
+
+return $pdo;
 }
